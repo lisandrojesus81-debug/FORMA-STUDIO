@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   const { token, password } = await request.json().catch(() => ({}));
   if (typeof token !== "string" || typeof password !== "string" || password.length < 8 || password.length > 72)
     return NextResponse.json({ error: "Use a password with 8 to 72 characters and a valid reset link." }, { status: 400 });
-  const response = await fetch(`${url.replace(/\\/$/, "")}/auth/v1/user`, {
+  const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/user`, {
     method: "PUT",
     headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ password }), cache: "no-store",
