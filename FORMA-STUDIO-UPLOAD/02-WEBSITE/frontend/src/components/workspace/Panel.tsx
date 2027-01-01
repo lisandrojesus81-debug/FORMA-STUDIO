@@ -40,7 +40,7 @@ export default function Panel({ section }: { section: string }) {
   async function submitRequest(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const form = e.currentTarget; setBusy(true); setSuccess("");
     const fd = new FormData(form);
-    const payload = Object.fromEntries(fd);
+    const payload: Record<string, unknown> = Object.fromEntries(fd);
     payload.pages = fd.getAll("pages"); payload.features = fd.getAll("features");
     try {
       const r = await fetch("/api/project-requests", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
