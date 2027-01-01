@@ -44,5 +44,11 @@ export async function PATCH(request: NextRequest) {
   );
   if (!response.ok) return NextResponse.json({ error: "Your profile could not be saved. Check that the FORMA profile migration is installed." }, { status: 502 });
   const rows = await response.json().catch(() => []);
+  await fetch(`${auth.base}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: auth.key, Authorization: `Bearer ${auth.access}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ data: { full_name: fullName } }),
+    cache: "no-store",
+  }).catch(() => null);
   return NextResponse.json({ profile: rows[0] || { full_name: fullName }, ok: true });
 }
