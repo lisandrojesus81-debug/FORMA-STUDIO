@@ -150,3 +150,9 @@ button,a{-webkit-tap-highlight-color:transparent}
 .forma-mobile-menu{display:none;border:1px solid var(--ws-border);background:var(--ws-panel);color:var(--ws-text);border-radius:8px;padding:8px 10px}
 @media(max-width:900px){.forma-sidebar{width:210px;flex-basis:210px}.forma-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forma-dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.forma-sidebar{position:fixed;z-index:60;left:0;top:0;bottom:0;width:260px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:20px 0 60px #0003}.forma-sidebar.open{transform:translateX(0)}.forma-mobile-menu{display:block}.forma-workspace-topbar{height:65px;padding:0 16px;gap:12px}.forma-breadcrumb{margin-right:auto}.forma-theme-toggle{font-size:0;padding:9px 11px}.forma-theme-toggle::first-letter{font-size:13px}.forma-top-actions{gap:9px}.forma-dashboard-content{padding:32px 16px 20px}.forma-welcome-row{align-items:flex-start;flex-direction:column}.forma-account-chip{display:none}.forma-stat-grid{gap:9px}.forma-stat-grid article{padding:15px;min-height:116px}.forma-stat-grid article strong{font-size:24px}.forma-panel{padding:17px;min-height:unset}.forma-dashboard-footer{font-size:7px;flex-wrap:wrap}}
+
+
+/* Public portfolio entry inside the Workspace sidebar. */
+.forma-sidebar-bottom a.forma-portfolio-link{border:0;background:transparent;color:var(--ws-muted);text-align:left;padding:12px;border-radius:10px;font-size:12px;display:flex;align-items:center;gap:13px;text-decoration:none}
+.forma-sidebar-bottom a.forma-portfolio-link span{font-size:17px;width:18px;text-align:center;color:var(--ws-accent)}
+.forma-sidebar-bottom a.forma-portfolio-link:hover{background:var(--ws-panel-2);color:var(--ws-text)}
