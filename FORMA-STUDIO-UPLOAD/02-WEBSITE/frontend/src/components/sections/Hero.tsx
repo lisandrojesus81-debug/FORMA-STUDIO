@@ -390,12 +390,12 @@ export default function Hero() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(184,138,101,0.07),transparent_55%)]" />
 
           {/* Sculpture */}
-          <div className="absolute inset-0">
+          <div className="absolute inset-0 z-10">
             <Sculpture scene={scene} />
           </div>
 
           {/* Oversized typography */}
-          <div className="pointer-events-none absolute inset-x-0 top-[17%] z-10 flex justify-center overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-[15%] z-0 flex justify-center overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.h2
                 key={current.word}
@@ -404,24 +404,12 @@ export default function Hero() {
                 animate={{ opacity: 0.9, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -70, filter: "blur(12px)" }}
                 transition={{ duration: 0.7 }}
-                className="whitespace-nowrap text-[21vw] font-black leading-none tracking-[-0.09em] text-[#D8D2C7]/[0.09]"
+                style={{ "--hero-accent": current.accent } as React.CSSProperties}
+                className="hero-word whitespace-nowrap"
               >
                 {current.word}
               </motion.h2>
             </AnimatePresence>
-          </div>
-
-          {/* Graphic details */}
-          <div className="pointer-events-none absolute right-[9%] top-[24%] z-20 hidden md:block">
-            <p className="text-[9px] uppercase tracking-[0.4em] text-[#85877D]/80">
-              FORMA / 00{scene + 1}
-            </p>
-          </div>
-
-          <div className="pointer-events-none absolute left-[7%] top-[19%] z-20 hidden md:block">
-            <p className="text-[10px] uppercase tracking-[0.4em] text-[#A9A397]">
-              Independent digital creative studio
-            </p>
           </div>
 
           {/* Main content */}
@@ -493,12 +481,6 @@ export default function Hero() {
             </nav>
           </div>
 
-          {/* Hero footer */}
-          <div className="pointer-events-none absolute bottom-0 left-6 right-6 border-t border-[#D8D2C7]/[0.10] py-3 md:left-16 md:right-16">
-            <p className="text-[9px] uppercase tracking-[0.35em] text-[#85877D]">
-              Independent by design
-            </p>
-          </div>
         </motion.div>
       </section>
     </MotionConfig>
