@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 type Context = { params: Promise<{ resource: string }> };
-const allowed = new Set(["projects", "messages", "templates", "files", "activity"]);
-const projectStatuses = new Set(["pending", "in_progress", "in_review", "completed", "cancelled"]);
+const allowed = new Set(["projects", "messages", "templates", "files", "activity", "requests"]);
+const projectStatuses = new Set(["draft", "active", "review", "completed", "archived"]);
 
 async function getAuth(request: NextRequest) {
   const access = request.cookies.get("forma_access_token")?.value;
@@ -10,13 +10,10 @@ async function getAuth(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   if (!access || !url || !key) return null;
   const base = url.replace(/\/$/, "");
-  const response = await fetch(`${base}/auth/v1/user`, {
-    headers: { apikey: key, Authorization: `Bearer ${access}` }, cache: "no-store",
-  }).catch(() => null);
+  const response = await fetch(`${base}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${access}` }, cache: "no-store" }).catch(() => null);
   if (!response?.ok) return null;
   return { access, base, key, user: await response.json() };
 }
-
 function requestHeaders(auth: NonNullable<Awaited<ReturnType<typeof getAuth>>>) {
   return { apikey: auth.key, Authorization: `Bearer ${auth.access}`, "Content-Type": "application/json" };
 }
@@ -30,50 +27,46 @@ export async function GET(request: NextRequest, context: Context) {
   const queries: Record<string, string> = {
     projects: `projects?select=id,title,description,category,status,progress,deadline,created_at,updated_at&owner_id=eq.${uid}&order=updated_at.desc&limit=100`,
     messages: `messages?select=id,subject,body,sent_at,read_at,channel&or=(sender_id.eq.${uid},recipient_id.eq.${uid})&order=sent_at.desc&limit=100`,
-    templates: `templates?select=id,title,description,category,preview_url,is_public,created_at&or=(owner_id.eq.${uid},is_public.eq.true)&order=created_at.desc&limit=100`,
+    templates: "templates?select=id,title,description,category,preview_url,is_public,created_at&is_public=eq.true&order=category.asc,title.asc&limit=100",
     files: "project_files?select=id,project_id,file_name,mime_type,size_bytes,created_at&order=created_at.desc&limit=100",
     activity: `activity_events?select=id,event_type,summary,created_at&user_id=eq.${uid}&order=created_at.desc&limit=100`,
+    requests: `project_requests?select=id,title,request_type,status,budget_range,timeline,created_at&user_id=eq.${uid}&order=created_at.desc&limit=100`,
   };
-  const response = await fetch(`${auth.base}/rest/v1/${queries[resource]}`, {
-    headers: requestHeaders(auth), cache: "no-store",
-  });
+  const response = await fetch(`${auth.base}/rest/v1/${queries[resource]}`, { headers: requestHeaders(auth), cache: "no-store" });
   if (!response.ok) return NextResponse.json({ error: "This workspace section is temporarily unavailable." }, { status: 502 });
   return NextResponse.json(await response.json());
 }
-
 export async function POST(request: NextRequest, context: Context) {
   const { resource } = await context.params;
-  if (resource !== "projects") return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
+  if (!["projects", "templates"].includes(resource)) return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
   const auth = await getAuth(request);
   if (!auth) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
+  if (resource === "templates") {
+    if (typeof body.template_id !== "string") return NextResponse.json({ error: "Invalid template." }, { status: 400 });
+    const response = await fetch(`${auth.base}/rest/v1/saved_templates`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ user_id: auth.user.id, template_id: body.template_id }), cache: "no-store" });
+    if (!response.ok) return NextResponse.json({ error: "Could not save this template." }, { status: 502 });
+    return NextResponse.json({ ok: true });
+  }
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
   const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
+  const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "Website";
   if (title.length < 2) return NextResponse.json({ error: "Project title must contain at least 2 characters." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects`, {
-    method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" },
-    body: JSON.stringify({ owner_id: auth.user.id, title, description, category: "Personal", status: "pending" }),
-    cache: "no-store",
-  });
+  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category, status: "draft" }), cache: "no-store" });
   if (!response.ok) return NextResponse.json({ error: "The project could not be created." }, { status: 502 });
   return NextResponse.json((await response.json())[0] ?? {}, { status: 201 });
 }
-
 export async function PATCH(request: NextRequest, context: Context) {
   const { resource } = await context.params;
   if (resource !== "projects") return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
   const auth = await getAuth(request);
   if (!auth) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
-  if (typeof body.id !== "string" || !projectStatuses.has(body.status)) return NextResponse.json({ error: "Invalid project update." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, {
-    method: "PATCH", headers: { ...requestHeaders(auth), Prefer: "return=representation" },
-    body: JSON.stringify({ status: body.status, updated_at: new Date().toISOString() }), cache: "no-store",
-  });
+  if (typeof body.id !== "string" || typeof body.status !== "string" || !projectStatuses.has(body.status)) return NextResponse.json({ error: "Invalid project update." }, { status: 400 });
+  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, { method: "PATCH", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ status: body.status, updated_at: new Date().toISOString() }), cache: "no-store" });
   if (!response.ok) return NextResponse.json({ error: "The project could not be updated." }, { status: 502 });
   return NextResponse.json((await response.json())[0] ?? { ok: true });
 }
-
 export async function DELETE(request: NextRequest, context: Context) {
   const { resource } = await context.params;
   if (resource !== "projects") return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
@@ -81,9 +74,7 @@ export async function DELETE(request: NextRequest, context: Context) {
   if (!auth) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   if (typeof body.id !== "string") return NextResponse.json({ error: "Invalid project." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, {
-    method: "DELETE", headers: requestHeaders(auth), cache: "no-store",
-  });
+  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, { method: "DELETE", headers: requestHeaders(auth), cache: "no-store" });
   if (!response.ok) return NextResponse.json({ error: "The project could not be deleted." }, { status: 502 });
   return NextResponse.json({ ok: true });
 }
