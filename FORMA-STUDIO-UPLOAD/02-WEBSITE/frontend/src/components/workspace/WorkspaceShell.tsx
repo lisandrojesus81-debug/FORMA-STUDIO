@@ -16,7 +16,7 @@ export default function WorkspaceShell({ name, email }: { name: string; email: s
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next); document.documentElement.dataset.workspaceTheme = next;
   }
-  async function logout() { await fetch("/api/auth/logout", { method: "POST" }); router.push("/login"); router.refresh(); }
+  async function logout() { await fetch("/api/auth/logout", { method: "POST" }); window.dispatchEvent(new Event("forma:auth-changed")); router.push("/login"); router.refresh(); }
   return <main className={`forma-workspace ${theme}`} data-theme={theme}>
     <aside className={`forma-sidebar ${menu ? "open" : ""}`}>
       <Link href="/" className="forma-workspace-logo">FORMA<span>.</span><small>WORKSPACE</small></Link>
