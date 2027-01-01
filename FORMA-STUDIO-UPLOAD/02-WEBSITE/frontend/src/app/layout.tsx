@@ -4,15 +4,8 @@ import "./globals.css";
 import "./polish.css";
 import "./redesign.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const display = Archivo({ variable: "--font-display", subsets: ["latin"] });
+const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "FORMA Studio",
