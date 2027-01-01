@@ -29,7 +29,8 @@ export default function AccountProfile({ initialName, email }: { initialName: st
   }, []);
 
   async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
     setUploading(true); setError(""); setMessage("");
     try {
@@ -41,7 +42,7 @@ export default function AccountProfile({ initialName, email }: { initialName: st
       setMessage("Profile image updated.");
       window.dispatchEvent(new Event("forma:auth-changed"));
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not upload your image."); }
-    finally { setUploading(false); event.currentTarget.value = ""; }
+    finally { setUploading(false); input.value = ""; }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
