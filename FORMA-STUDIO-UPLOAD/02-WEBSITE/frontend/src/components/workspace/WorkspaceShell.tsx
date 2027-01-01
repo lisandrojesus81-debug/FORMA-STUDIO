@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Panel from "./Panel";
 import Link from "next/link";
 
-const nav = [{ label: "Overview", icon: "◫" }, { label: "My projects", icon: "▧" }, { label: "Messages", icon: "✉" }, { label: "Templates", icon: "▤" }, { label: "Files", icon: "⌁" }, { label: "Activity", icon: "↗" }];
+const nav = [{ label: "Overview", icon: "◫" }, { label: "My projects", icon: "▧" }, { label: "Start a project", icon: "＋" }, { label: "Request a website", icon: "↗" }, { label: "Templates", icon: "▤" }, { label: "Creative resources", icon: "⌘" }, { label: "Messages", icon: "✉" }, { label: "Files", icon: "⌁" }, { label: "Activity", icon: "↗" }];
 
 export default function WorkspaceShell({ name, email }: { name: string; email: string }) {
   const [active, setActive] = useState("Overview");
