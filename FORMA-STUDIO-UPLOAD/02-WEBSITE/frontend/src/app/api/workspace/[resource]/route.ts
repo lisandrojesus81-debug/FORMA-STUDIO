@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 
 type Context = { params: Promise<{ resource: string }> };
 const allowed = new Set(["projects", "messages", "templates", "files", "activity", "requests"]);
-const projectStatuses = new Set(["pending", "in_progress", "in_review", "completed", "cancelled"]);
 
 async function getAuth(request: NextRequest) {
   const access = request.cookies.get("forma_access_token")?.value;
@@ -56,24 +55,13 @@ export async function POST(request: NextRequest, context: Context) {
   const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "Website";
   if (title.length < 2) return NextResponse.json({ error: "Project title must contain at least 2 characters." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category, status: "pending" }), cache: "no-store" });
+  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category }), cache: "no-store" });
   if (!response.ok) {
     const upstream = await response.json().catch(() => ({}));
     console.error("FORMA project insert failed", response.status, upstream);
     return NextResponse.json({ error: upstream.message || upstream.details || upstream.hint || "The project could not be created." }, { status: 502 });
   }
   return NextResponse.json((await response.json())[0] ?? {}, { status: 201 });
-}
-export async function PATCH(request: NextRequest, context: Context) {
-  const { resource } = await context.params;
-  if (resource !== "projects") return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
-  const auth = await getAuth(request);
-  if (!auth) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
-  const body = await request.json().catch(() => ({}));
-  if (typeof body.id !== "string" || typeof body.status !== "string" || !projectStatuses.has(body.status)) return NextResponse.json({ error: "Invalid project update." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, { method: "PATCH", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ status: body.status, updated_at: new Date().toISOString() }), cache: "no-store" });
-  if (!response.ok) return NextResponse.json({ error: "The project could not be updated." }, { status: 502 });
-  return NextResponse.json((await response.json())[0] ?? { ok: true });
 }
 export async function DELETE(request: NextRequest, context: Context) {
   const { resource } = await context.params;
