@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -11,6 +11,7 @@ export default function AccountProfile({ initialName, email }: { initialName: st
   const [profile, setProfile] = useState<Profile>({ full_name: initialName, avatar_url: null, account_tier: "free", email });
   const [busy, setBusy] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -26,6 +27,22 @@ export default function AccountProfile({ initialName, email }: { initialName: st
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, []);
+
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    setUploading(true); setError(""); setMessage("");
+    try {
+      const form = new FormData(); form.append("avatar", file);
+      const response = await fetch("/api/account/avatar", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not upload your image.");
+      setProfile(current => ({ ...current, avatar_url: data.avatar_url }));
+      setMessage("Profile image updated.");
+      window.dispatchEvent(new Event("forma:auth-changed"));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not upload your image."); }
+    finally { setUploading(false); event.currentTarget.value = ""; }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
@@ -60,6 +77,8 @@ export default function AccountProfile({ initialName, email }: { initialName: st
       <section className="mt-10 grid gap-5 md:grid-cols-[0.8fr_1.2fr]">
         <div className="rounded-[28px] border border-white/10 bg-white/[0.035] p-7">
           <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[#B88A65]/50 bg-[#B88A65]/15 text-3xl text-[#E8D6C2]">{profile.avatar_url ? <span className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url("${profile.avatar_url}")` }} /> : initials}</div>
+          <label className="mt-4 inline-flex cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs text-[#D8D2C7] hover:border-[#B88A65]">{uploading ? "Uploading…" : "Change profile image"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} disabled={uploading} className="sr-only" /></label>
+          <p className="mt-2 text-[11px] text-[#817D74]">JPG, PNG or WebP · up to 2 MB</p>
           <h2 className="mt-5 text-xl font-medium">{profile.full_name || initialName}</h2><p className="mt-1 break-all text-sm text-[#A9A397]">{profile.email}</p>
           <div className="mt-6 border-t border-white/10 pt-5"><p className="text-[10px] uppercase tracking-[0.16em] text-[#8F8A80]">Account plan</p><p className="mt-2 capitalize">{profile.account_tier || "Free"} plan</p></div>
         </div>
