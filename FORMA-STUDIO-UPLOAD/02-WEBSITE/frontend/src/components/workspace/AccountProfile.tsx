@@ -44,6 +44,7 @@ export default function AccountProfile({ initialName, email }: { initialName: st
 
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
+    window.dispatchEvent(new Event("forma:auth-changed"));
     router.replace("/");
     router.refresh();
   }
