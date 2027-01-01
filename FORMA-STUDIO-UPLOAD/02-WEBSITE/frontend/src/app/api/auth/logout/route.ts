@@ -7,7 +7,7 @@ export async function POST() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   if (access && url && key) {
-    await fetch(`${url.replace(/\\/$/, "")}/auth/v1/logout`, {
+    await fetch(`${url.replace(/\/$/, "")}/auth/v1/logout`, {
       method: "POST", headers: { apikey: key, Authorization: `Bearer ${access}` }, cache: "no-store",
     }).catch(() => null);
   }
