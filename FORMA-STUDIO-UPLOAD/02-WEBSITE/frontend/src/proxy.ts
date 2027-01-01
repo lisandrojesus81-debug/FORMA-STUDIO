@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
-/** Blocks cross-site writes and renews the Supabase session before it expires. */
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 24 * 30,
+};
+
+/** Renews Supabase sessions on normal page requests so returning users stay signed in. */
 export async function proxy(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/api/") && req.method !== "GET") {
     const origin = req.headers.get("origin");
@@ -9,22 +17,37 @@ export async function proxy(req: NextRequest) {
     if (!same) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
     if (req.nextUrl.pathname.startsWith("/api/auth/")) return NextResponse.next();
   }
+
   const refresh = req.cookies.get("forma_refresh_token")?.value;
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   if (!refresh || !url || !key) return NextResponse.next();
+
   try {
     const access = req.cookies.get("forma_access_token")?.value;
-    if (access && JSON.parse(atob(access.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 > Date.now() + 60000) return NextResponse.next();
+    if (access) {
+      const payload = JSON.parse(atob(access.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload.exp * 1000 > Date.now() + 120000) return NextResponse.next();
+    }
   } catch {}
-  const r = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: refresh }) }).catch(() => null);
-  if (!r?.ok) return NextResponse.next();
-  const s = await r.json();
-  req.cookies.set("forma_access_token", s.access_token);
-  req.cookies.set("forma_refresh_token", s.refresh_token);
-  const res = NextResponse.next({ request: { headers: req.headers } });
-  const opts = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: 604800 };
-  res.cookies.set("forma_access_token", s.access_token, opts);
-  res.cookies.set("forma_refresh_token", s.refresh_token, opts);
-  return res;
+
+  const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/token?grant_type=refresh_token`, {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refresh }),
+    cache: "no-store",
+  }).catch(() => null);
+
+  if (!response?.ok) return NextResponse.next();
+  const session = await response.json();
+  if (!session.access_token || !session.refresh_token) return NextResponse.next();
+
+  const next = NextResponse.next();
+  next.cookies.set("forma_access_token", session.access_token, cookieOptions);
+  next.cookies.set("forma_refresh_token", session.refresh_token, cookieOptions);
+  return next;
 }
-export const config = { matcher: ["/workspace/:path*", "/api/:path*"] };
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+};
