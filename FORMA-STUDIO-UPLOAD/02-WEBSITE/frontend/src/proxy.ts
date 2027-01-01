@@ -42,7 +42,9 @@ export async function proxy(req: NextRequest) {
   const session = await response.json();
   if (!session.access_token || !session.refresh_token) return NextResponse.next();
 
-  const next = NextResponse.next();
+  req.cookies.set("forma_access_token", session.access_token);
+  req.cookies.set("forma_refresh_token", session.refresh_token);
+  const next = NextResponse.next({ request: { headers: req.headers } });
   next.cookies.set("forma_access_token", session.access_token, cookieOptions);
   next.cookies.set("forma_refresh_token", session.refresh_token, cookieOptions);
   return next;
