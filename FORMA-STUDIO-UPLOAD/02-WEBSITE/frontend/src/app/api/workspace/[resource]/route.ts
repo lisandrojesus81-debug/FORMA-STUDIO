@@ -33,7 +33,11 @@ export async function GET(request: NextRequest, context: Context) {
     requests: `project_requests?select=id,title,request_type,status,budget_range,timeline,created_at&user_id=eq.${uid}&order=created_at.desc&limit=100`,
   };
   const response = await fetch(`${auth.base}/rest/v1/${queries[resource]}`, { headers: requestHeaders(auth), cache: "no-store" });
-  if (!response.ok) return NextResponse.json({ error: "This workspace section is temporarily unavailable." }, { status: 502 });
+  if (!response.ok) {
+    const upstream = await response.json().catch(() => ({}));
+    console.error("FORMA workspace GET failed", resource, response.status, upstream);
+    return NextResponse.json({ error: upstream.message || upstream.details || upstream.hint || `Workspace data could not be loaded (${response.status}).` }, { status: response.status >= 400 && response.status < 500 ? response.status : 502 });
+  }
   return NextResponse.json(await response.json());
 }
 export async function POST(request: NextRequest, context: Context) {
@@ -53,7 +57,11 @@ export async function POST(request: NextRequest, context: Context) {
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "Website";
   if (title.length < 2) return NextResponse.json({ error: "Project title must contain at least 2 characters." }, { status: 400 });
   const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category, status: "draft" }), cache: "no-store" });
-  if (!response.ok) return NextResponse.json({ error: "The project could not be created." }, { status: 502 });
+  if (!response.ok) {
+    const upstream = await response.json().catch(() => ({}));
+    console.error("FORMA project insert failed", response.status, upstream);
+    return NextResponse.json({ error: upstream.message || upstream.details || upstream.hint || "The project could not be created." }, { status: 502 });
+  }
   return NextResponse.json((await response.json())[0] ?? {}, { status: 201 });
 }
 export async function PATCH(request: NextRequest, context: Context) {
