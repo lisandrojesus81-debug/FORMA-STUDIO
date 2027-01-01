@@ -31,12 +31,19 @@ export default function Navbar() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then(async response => response.ok ? response.json() : null)
-      .then(result => { if (active) setUser(result?.user ?? null); })
-      .catch(() => { if (active) setUser(null); })
-      .finally(() => { if (active) setChecked(true); });
-    return () => { active = false; };
+    const refreshUser = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then(async response => response.ok ? response.json() : null)
+        .then(result => { if (active) setUser(result?.user ?? null); })
+        .catch(() => { if (active) setUser(null); })
+        .finally(() => { if (active) setChecked(true); });
+    };
+    refreshUser();
+    window.addEventListener("forma:auth-changed", refreshUser);
+    return () => {
+      active = false;
+      window.removeEventListener("forma:auth-changed", refreshUser);
+    };
   }, []);
 
   return (
