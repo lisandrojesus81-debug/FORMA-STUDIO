@@ -9,9 +9,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null) as { email?: string; password?: string } | null;
   const email = body?.email?.trim().toLowerCase() || "";
   const password = body?.password || "";
-  if (!/^\\S+@\\S+\\.\\S+$/.test(email) || !password) return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
+  if (!/^\S+@\S+\.\S+$/.test(email) || !password) return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
 
-  const response = await fetch(`${url.replace(/\\/$/, "")}/auth/v1/token?grant_type=password`, {
+  const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/token?grant_type=password`, {
     method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }), cache: "no-store",
   });
