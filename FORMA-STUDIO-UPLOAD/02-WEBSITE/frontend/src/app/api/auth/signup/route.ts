@@ -11,12 +11,12 @@ export async function POST(request: NextRequest) {
   const name = body?.name?.trim() || "";
   const email = body?.email?.trim().toLowerCase() || "";
   const password = body?.password || "";
-  if (name.length < 2 || !/^\\S+@\\S+\\.\\S+$/.test(email) || password.length < 8) {
+  if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) {
     return NextResponse.json({ error: "Enter a valid name, email and password with at least 8 characters." }, { status: 400 });
   }
 
   const confirmationUrl = `${request.nextUrl.origin}/auth/confirm`;
-  const response = await fetch(`${url.replace(/\\/$/, "")}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
+  const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
     method: "POST",
     headers: { apikey: key, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password, data: { full_name: name } }),
