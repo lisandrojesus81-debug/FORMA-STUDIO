@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   if (title.length < 3 || description.length < 10) return NextResponse.json({ error: "Add a project name and a description of at least 10 characters." }, { status: 400 });
   const cleanList = (value: unknown, max = 20) => Array.isArray(value) ? value.filter((x: unknown): x is string => typeof x === "string").slice(0,max).map((x: string)=>x.slice(0,120)) : [];
   const referenceInput = typeof body.reference_urls === "string" ? body.reference_urls.trim() : "";
-  const reference_urls = referenceInput ? referenceInput.split(/[\s,]+/).filter(x=>/^https?:\/\//i.test(x)).slice(0,10) : [];
+  const reference_urls = referenceInput ? referenceInput.split(/[\s,]+/).filter((x: string)=>/^https?:\/\//i.test(x)).slice(0,10) : [];
   const payload = {
     user_id: user.id, request_type, title, business_name: typeof body.business_name === "string" ? body.business_name.slice(0,140) : "",
     description, goals: typeof body.goals === "string" ? body.goals.slice(0,2000) : "",
