@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 type Context = { params: Promise<{ resource: string }> };
 const allowed = new Set(["projects", "messages", "templates", "files", "activity", "requests"]);
-const projectStatuses = new Set(["draft", "active", "review", "completed", "archived"]);
+const projectStatuses = new Set(["pending", "in_progress", "in_review", "completed", "cancelled"]);
 
 async function getAuth(request: NextRequest) {
   const access = request.cookies.get("forma_access_token")?.value;
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest, context: Context) {
   const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "Website";
   if (title.length < 2) return NextResponse.json({ error: "Project title must contain at least 2 characters." }, { status: 400 });
-  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category, status: "draft" }), cache: "no-store" });
+  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ owner_id: auth.user.id, title, description, category, status: "pending" }), cache: "no-store" });
   if (!response.ok) {
     const upstream = await response.json().catch(() => ({}));
     console.error("FORMA project insert failed", response.status, upstream);
