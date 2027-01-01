@@ -19,7 +19,7 @@ export default function Panel({ section }: { section: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); return false; }
   }, [path]);
   useEffect(() => { if (path) queueMicrotask(() => load()); }, [path, load]);
-  if (!path) return <section className="forma-panel"><p>Profile settings are not available yet.</p></section>;
+  if (!path) return <section className="forma-panel"><div className="row"><h3>Account settings</h3><p>Update your personal details, review your account and manage your sign-in access.</p><a className="link" href="/account">Manage your account ↗</a></div></section>;
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
