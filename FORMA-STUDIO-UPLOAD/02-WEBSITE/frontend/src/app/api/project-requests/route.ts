@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   const kinds = new Set(["website","branding","video","marketing","other"]);
   const request_type = kinds.has(body.request_type) ? body.request_type : "website";
   if (title.length < 3 || description.length < 10) return NextResponse.json({ error: "Add a project name and a description of at least 10 characters." }, { status: 400 });
-  const cleanList = (value: unknown, max = 20) => Array.isArray(value) ? value.filter((x): x is string => typeof x === "string").slice(0,max).map(x=>x.slice(0,120)) : [];
+  const cleanList = (value: unknown, max = 20) => Array.isArray(value) ? value.filter((x: unknown): x is string => typeof x === "string").slice(0,max).map(x=>x.slice(0,120)) : [];
   const referenceInput = typeof body.reference_urls === "string" ? body.reference_urls.trim() : "";
   const reference_urls = referenceInput ? referenceInput.split(/[\s,]+/).filter(x=>/^https?:\/\//i.test(x)).slice(0,10) : [];
   const payload = {
