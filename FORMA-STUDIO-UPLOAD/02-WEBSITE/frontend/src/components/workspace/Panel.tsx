@@ -45,7 +45,7 @@ export default function Panel({ section }: { section: string }) {
     try {
       const r = await fetch("/api/project-requests", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
       const data = await r.json(); if (!r.ok) throw new Error(data.error || "Could not submit request.");
-      setSuccess("Your brief has been sent to FORMA. You can track it in this workspace."); form.reset();
+      setSuccess("Your brief has been saved. You can track it in this workspace."); form.reset(); await load("GET", undefined, "requests");
     } catch(e) { setError(e instanceof Error ? e.message : "Could not submit request."); }
     setBusy(false);
   }
