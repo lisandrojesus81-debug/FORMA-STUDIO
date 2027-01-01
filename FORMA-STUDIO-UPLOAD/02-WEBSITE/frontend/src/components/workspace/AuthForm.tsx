@@ -24,7 +24,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Something went wrong.");
       if (register && result.confirmationRequired) setSuccess(result.message);
-      else router.push("/workspace");
+      else {
+        window.dispatchEvent(new Event("forma:auth-changed"));
+        router.push("/workspace");
+      }
       router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); }
     finally { setBusy(false); }
