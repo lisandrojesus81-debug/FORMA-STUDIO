@@ -88,6 +88,9 @@ export default function Panel({ section }: { section: string }) {
       {error && <p className="forma-form-error">{error}</p>}{success && <p className="forma-form-success">{success}</p>}
       <button className="forma-primary-button" disabled={busy}>{busy ? "Sending brief…" : "Send project brief ↗"}</button>
     </form>
+    <div className="forma-request-history"><p className="forma-eyebrow">YOUR SUBMISSIONS</p><h3>Recent project requests</h3>
+      {!rows ? <p className="forma-muted-note">Loading your requests…</p> : rows.length === 0 ? <p className="forma-muted-note">Your submitted briefs will appear here.</p> : rows.map(item=><article className="forma-work-row" key={item.id}><div><h3>{item.title}</h3><p>{item.request_type?.replaceAll("_"," ")}</p><small>{item.status?.replaceAll("_"," ")}</small></div><span className="forma-request-date">{item.created_at ? new Date(item.created_at).toLocaleDateString() : ""}</span></article>)}
+    </div>
   </section>;
 
   if (path === "resources") return <section className="forma-panel"><p className="forma-eyebrow">CREATIVE TOOLKIT</p><h2>Useful elements for your next idea.</h2><p className="forma-panel-intro">Copy these structured checklists into your notes or use them to prepare a project brief.</p><div className="forma-template-grid">{resources.map(item=><article className="forma-template-card" key={item.title}><span>{item.category}</span><h3>{item.title}</h3><p>{item.description}</p><button className="forma-secondary-button" onClick={()=>navigator.clipboard.writeText(item.content)}>Copy checklist ↗</button></article>)}</div></section>;
