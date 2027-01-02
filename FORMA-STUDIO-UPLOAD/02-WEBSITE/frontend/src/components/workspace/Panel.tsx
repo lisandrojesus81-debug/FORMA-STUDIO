@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Row = { id: string; title?: string; subject?: string; file_name?: string; summary?: string; description?: string; body?: string; status?: string; category?: string; progress?: number | null; deadline?: string | null; created_at?: string; updated_at?: string; preview_url?: string; request_type?: string; budget_range?: string; timeline?: string };
 const paths: Record<string, string> = { Overview: "projects", "My projects": "projects", Messages: "messages", Templates: "templates", Files: "files", Activity: "activity", "Start a project": "builder", "Request a website": "requests", "Creative resources": "resources" };
@@ -12,6 +13,7 @@ const resources = [
 ];
 
 export default function Panel({ section }: { section: string }) {
+  const router = useRouter();
   const path = paths[section];
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
@@ -31,11 +33,14 @@ export default function Panel({ section }: { section: string }) {
   useEffect(() => { if (["projects","messages","templates","files","activity","requests"].includes(path)) queueMicrotask(() => load()); }, [path, load]);
 
   async function submitProject(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const form = e.currentTarget; setBusy(true); setSuccess("");
+    e.preventDefault(); const form = e.currentTarget; setBusy(true); setSuccess(""); setError("");
     const values = Object.fromEntries(new FormData(form));
-    const ok = await load("POST", { title: values.title, description: values.description, category: values.category }, "projects");
-    if (ok) { form.reset(); setSuccess("Project created. You can find it in My projects."); }
-    setBusy(false);
+    try {
+      const r = await fetch("/api/workspace/projects", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ title:values.title, description:values.description, category:values.category }) });
+      const data = await r.json(); if (!r.ok) throw new Error(data.error || "Could not create project.");
+      router.push(`/workspace/projects/${data.id}`);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not create project."); }
+    finally { setBusy(false); }
   }
   async function submitRequest(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const form = e.currentTarget; setBusy(true); setSuccess("");
@@ -50,10 +55,13 @@ export default function Panel({ section }: { section: string }) {
     setBusy(false);
   }
   async function useTemplate(row: Row) {
-    setBusy(true); setSuccess("");
-    const ok = await load("POST", { title: `${row.title} — New project`, description: row.description || "", category: row.category || "Website" }, "projects");
-    if (ok) setSuccess(`Project started from “${row.title}”. Open My projects to continue.`);
-    setBusy(false);
+    setBusy(true); setSuccess(""); setError("");
+    try {
+      const r = await fetch("/api/workspace/projects", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ title: `${row.title} — New project`, description: row.description || "", category: row.category || "Website" }) });
+      const data = await r.json(); if (!r.ok) throw new Error(data.error || "Could not start this template.");
+      router.push(`/workspace/projects/${data.id}`);
+    } catch(e) { setError(e instanceof Error ? e.message : "Could not start this template."); }
+    finally { setBusy(false); }
   }
   if (!path) return <section className="forma-panel"><h3>Account settings</h3><p>Update your personal details and manage your account.</p><a className="link" href="/account">Manage your account ↗</a></section>;
 
@@ -99,6 +107,6 @@ export default function Panel({ section }: { section: string }) {
     <div className="forma-panel-heading"><div><p className="forma-eyebrow">{path === "templates" ? "START WITH A FOUNDATION" : "YOUR WORKSPACE"}</p><h2>{path === "projects" ? "Your projects." : path === "templates" ? "Explore templates." : path === "requests" ? "Your requests." : section + "."}</h2></div><span className="forma-panel-count">{rows?.length ?? "—"} ITEMS</span></div>
     {path === "templates" && <p className="forma-panel-intro">Choose a starting point. Each template creates a new project in your workspace, ready for your own details.</p>}
     {error && <p className="forma-form-error" role="alert">{error}</p>}{success && <p className="forma-form-success">{success}</p>}
-    {!rows ? (!error && <p>Loading…</p>) : rows.length === 0 ? <div className="forma-empty-state"><div className="forma-empty-icon">＋</div><h3>{path === "projects" ? "Your first project starts here." : "Nothing here yet."}</h3><p>{path === "projects" ? "Create a project from scratch or explore a template to get moving." : "New items will appear here as you use your FORMA workspace."}</p><a href={path === "projects" ? "/workspace" : "/workspace"}>Back to workspace ↗</a></div> : path === "templates" ? <div className="forma-template-grid">{rows.map(row=><article className="forma-template-card" key={row.id}><span>{row.category || "Creative"}</span><h3>{row.title}</h3><p>{row.description}</p><button className="forma-secondary-button" disabled={busy} onClick={()=>useTemplate(row)}>Use this template ↗</button></article>)}</div> : path === "projects" ? <div className="forma-project-grid">{rows.map(row=>{ const status=(row.status || "pending").replaceAll("_"," "); const progress=typeof row.progress === "number" ? Math.max(0,Math.min(100,row.progress)) : null; return <article className="forma-project-card" key={row.id}><div className="forma-project-cover"><span className="forma-project-category">{row.category || "Creative project"}</span><span className="forma-project-mark">{(row.title || "F").trim().slice(0,1).toUpperCase()}</span><span className="forma-project-id">FORMA / PROJECT</span></div><div className="forma-project-card-body"><div className="forma-project-card-top"><span className={`forma-project-status status-${(row.status || "pending").replaceAll("_","-")}`}>{status}</span><span className="forma-project-date">{row.updated_at || row.created_at ? `Updated ${new Date(row.updated_at || row.created_at!).toLocaleDateString()}` : "New project"}</span></div><h3>{row.title || "Untitled project"}</h3><p className="forma-project-description">{row.description?.trim() || "Your project space is ready. Add a description when you are ready to define the brief."}</p>{progress !== null && <div className="forma-project-progress"><div><span>Progress</span><strong>{progress}%</strong></div><i><span style={{width:`${progress}%`}}/></i></div>}<div className="forma-project-card-footer"><span>{row.deadline ? `Due ${new Date(row.deadline).toLocaleDateString()}` : "FORMA WORKSPACE"}</span><a className="forma-project-open" href={`/workspace/projects/${row.id}`}>Open project editor ↗</a></div></div></article>})}</div> : rows.map(row=><article key={row.id} className="forma-work-row"><div><h3>{row.title || row.subject || row.file_name || row.summary || "Workspace item"}</h3><p>{row.description || row.body || row.request_type || ""}</p><small>{row.status?.replaceAll("_"," ") || (row.created_at ? new Date(row.created_at).toLocaleDateString() : "")}</small></div></article>)}
+    {!rows ? (!error && <p>Loading…</p>) : rows.length === 0 ? <div className="forma-empty-state"><div className="forma-empty-icon">＋</div><h3>{path === "projects" ? "Your first project starts here." : "Nothing here yet."}</h3><p>{path === "projects" ? "Create a project from scratch or explore a template to get moving." : "New items will appear here as you use your FORMA workspace."}</p><a href={path === "projects" ? "/workspace" : "/workspace"}>Back to workspace ↗</a></div> : path === "templates" ? <div className="forma-template-grid">{rows.map(row=><article className="forma-template-card" key={row.id}><div className="forma-template-preview"><span>{(row.category || "FORMA").toUpperCase()}</span><strong>{row.title}</strong><i/><i/><i/></div><span>{row.category || "Creative"}</span><h3>{row.title}</h3><p>{row.description}</p><button className="forma-secondary-button" disabled={busy} onClick={()=>useTemplate(row)}>Use this template ↗</button></article>)}</div> : path === "projects" ? <div className="forma-project-grid">{rows.map(row=>{ const status=(row.status || "pending").replaceAll("_"," "); const progress=typeof row.progress === "number" ? Math.max(0,Math.min(100,row.progress)) : null; return <article className="forma-project-card" key={row.id}><div className="forma-project-cover"><span className="forma-project-category">{row.category || "Creative project"}</span><span className="forma-project-mark">{(row.title || "F").trim().slice(0,1).toUpperCase()}</span><span className="forma-project-id">FORMA / PROJECT</span></div><div className="forma-project-card-body"><div className="forma-project-card-top"><span className={`forma-project-status status-${(row.status || "pending").replaceAll("_","-")}`}>{status}</span><span className="forma-project-date">{row.updated_at || row.created_at ? `Updated ${new Date(row.updated_at || row.created_at!).toLocaleDateString()}` : "New project"}</span></div><h3>{row.title || "Untitled project"}</h3><p className="forma-project-description">{row.description?.trim() || "Your project space is ready. Add a description when you are ready to define the brief."}</p>{progress !== null && <div className="forma-project-progress"><div><span>Progress</span><strong>{progress}%</strong></div><i><span style={{width:`${progress}%`}}/></i></div>}<div className="forma-project-card-footer"><span>{row.deadline ? `Due ${new Date(row.deadline).toLocaleDateString()}` : "FORMA WORKSPACE"}</span><a className="forma-project-open" href={`/workspace/projects/${row.id}`}>Open project editor ↗</a></div></div></article>})}</div> : rows.map(row=><article key={row.id} className="forma-work-row"><div><h3>{row.title || row.subject || row.file_name || row.summary || "Workspace item"}</h3><p>{row.description || row.body || row.request_type || ""}</p><small>{row.status?.replaceAll("_"," ") || (row.created_at ? new Date(row.created_at).toLocaleDateString() : "")}</small></div></article>)}
   </section>;
 }
