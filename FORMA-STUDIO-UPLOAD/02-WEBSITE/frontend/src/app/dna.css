@@ -1,0 +1,37 @@
+:root,:root[data-theme]{--background:#f1f0eb;--foreground:#111110;--surface-primary:#fff;--surface-secondary:#e6e4dd;--text-primary:#111110;--text-secondary:#4a4944;--text-muted:#65635c;--accent:#ff4a12;--accent-light:#ff4a12;--border-default:#11111026;color-scheme:light}
+:root[data-theme="dark"]{--background:#111110;--foreground:#f1f0eb;--surface-primary:#1c1c1a;--surface-secondary:#262623;--text-primary:#f1f0eb;--text-secondary:#c4c2ba;--text-muted:#99978f;--border-default:#f1f0eb26;color-scheme:dark}
+body{background:var(--background);color:var(--foreground)}
+.x-hero{height:260svh}
+.x-stage{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.x-word{position:absolute;top:13svh;width:100%;margin:0;text-align:center;font:900 14.5vw/1 var(--font-display);font-stretch:125%;letter-spacing:-.05em}
+.x-art{position:absolute;inset:4svh 0 14svh}
+.x-foot{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 5vw}
+.x-foot h1{font-size:clamp(2rem,4.5vw,4.5rem);max-width:12ch;margin:0}
+.x-foot p{max-width:40ch;margin:12px 0 0}
+.x-actions{display:grid;justify-items:end;gap:14px}
+.x-cta{background:var(--cta,#111110);color:#fff;font-weight:700;border-radius:99px;padding:18px 30px}
+.x-actions nav{display:flex;gap:16px}.x-actions nav button{opacity:.55;text-transform:capitalize;padding:8px 0}.x-actions nav [aria-current]{opacity:1;border-bottom:2px solid}
+.card,.show-card,.forma-panel,.forma-template-card,.forma-work-row,.forma-project-card{background:var(--surface-primary)!important;color:var(--text-primary);border:1px solid var(--border-default)!important;border-radius:24px;box-shadow:none!important}
+.show-card i{border-color:var(--accent);box-shadow:none;opacity:.9}.show-card:nth-child(even){background:#111110!important;color:#f1f0eb;--text-secondary:#c4c2ba}
+.btn,.forma-primary-button{background:var(--accent)!important;color:#111110!important;border:0;min-height:48px}
+input,select,textarea{font-size:16px!important;min-height:48px;background:var(--surface-primary)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:14px}
+/* workspace */
+.forma-workspace{display:block!important;min-height:100svh;background:var(--background)!important;color:var(--text-primary)}
+.forma-workspace::before,.forma-workspace::after{display:none!important}
+.x-side{position:fixed;inset:16px auto 16px 16px;width:200px;display:flex;flex-direction:column;justify-content:space-between;padding:24px 14px;border-radius:28px;background:#111110;color:#f1f0eb;z-index:40}
+.x-logo{font:900 1.5rem var(--font-display);padding:0 12px}
+.x-side nav,.x-side div{display:grid;gap:4px}.x-side button{text-align:left;padding:12px;border-radius:14px}.x-side [aria-current]{background:#ff4a12;color:#111110;font-weight:700}
+.forma-workspace .forma-workspace-main{margin:0 0 0 232px!important;width:auto!important;padding:16px 24px 48px}
+.x-top{display:flex;align-items:center;gap:12px}.x-tabs{display:flex;gap:8px;flex:1;overflow-x:auto}
+.x-tabs button{white-space:nowrap;padding:10px 16px;border-radius:99px;border:1px solid var(--border-default)}.x-tabs [aria-current]{background:var(--foreground);color:var(--background)}
+.x-title{font-size:clamp(2.2rem,5vw,4rem);margin:40px 0 24px}
+@media (max-width:760px){
+ .x-word{top:15svh;font-size:15vw}.x-art{inset:19svh -8vw 29svh}
+ .x-foot{flex-direction:column;align-items:stretch;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}.x-actions{justify-items:stretch;text-align:center}.x-actions nav{justify-content:center}
+ .x-side{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;width:auto;padding:6px;border-radius:22px}
+ .x-logo,.x-side div{display:none}.x-side nav{grid-template-columns:repeat(4,1fr)}.x-side button{text-align:center;padding:14px 4px;font-size:.85rem}
+ .forma-workspace .forma-workspace-main{margin:0!important;padding:12px 14px 110px}
+ .forma-project-grid,.forma-template-grid,.forma-form-two,.forma-choice-grid,.grid{grid-template-columns:1fr!important}
+ .wrap{padding-inline:20px!important}.wrap>h2{font-size:2.4rem}
+}
+header a:not(.x-cta),header button,header span,header p{color:var(--foreground)!important}header .liquid-glass,header+div.liquid-glass{background:var(--surface-primary)!important}
