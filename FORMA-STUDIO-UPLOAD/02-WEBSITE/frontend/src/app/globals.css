@@ -217,3 +217,58 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(max-width:650px){.forma-vb-top{padding:0 10px;gap:8px;height:60px}.forma-vb-top>div:nth-child(2) span,.forma-vb-actions button:not(.forma-vb-save){display:none}.forma-vb-top button{padding:8px;font-size:9px}.forma-vb-layout{display:flex;flex-direction:column}.forma-vb-left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.forma-vb-label{grid-column:1/-1}.forma-vb-library-item{margin:0}.forma-vb-canvas-area{padding:12px}.forma-vb-preview{min-height:540px}.forma-vb-feature-samples{grid-template-columns:1fr}.forma-vb-inspector{padding:18px}}
 
 .forma-template-preview{width:100%;height:118px;overflow:hidden;border:1px solid rgba(184,138,101,.2);border-radius:10px;margin-bottom:16px;padding:13px;background:radial-gradient(circle at 85% 12%,rgba(184,138,101,.22),transparent 38%),linear-gradient(135deg,#24251f,#151613);display:flex;flex-direction:column;align-items:flex-start;gap:8px}.forma-template-preview span{font-size:7px;letter-spacing:.18em;color:#c39b79}.forma-template-preview strong{font-size:16px;line-height:1.05;letter-spacing:-.05em;color:#e7e1d7;max-width:18ch}.forma-template-preview i{display:block;width:45%;height:3px;border-radius:4px;background:rgba(231,225,215,.18)}.forma-template-preview i:nth-last-child(1){width:27%;background:#b88a65}.forma-workspace.light .forma-template-preview{background:linear-gradient(135deg,#ded8cb,#bdb7aa)}.forma-workspace.light .forma-template-preview strong{color:#282923}
+
+
+/* FORMA Visual Builder — expanded editor surfaces */
+.forma-vb-project-name{display:grid;gap:4px;min-width:150px}.forma-vb-project-name span{font-size:9px;color:#a49d90}
+.forma-vb-top{background:rgba(20,21,19,.78)!important;border-bottom-color:rgba(226,215,196,.13)!important}
+.forma-vb-top button{transition:background .2s,border-color .2s}.forma-vb-top button:hover,.forma-vb-actions button:hover:not(:disabled){border-color:var(--vb-accent,#B88A65);background:rgba(184,138,101,.12)}
+.forma-vb-layout{grid-template-columns:260px minmax(0,1fr) 310px!important}
+.forma-vb-left,.forma-vb-inspector{background:rgba(24,25,22,.86)!important;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.forma-vb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:23px}
+.forma-vb-tabs button{border:1px solid #ffffff12;background:#ffffff05;color:#a9a397;border-radius:8px;padding:9px 4px;font-size:9px;cursor:pointer}
+.forma-vb-tabs button.active{color:#e8e2d7;border-color:#b88a6570;background:#b88a6518}
+.forma-vb-library-group{margin:0 0 18px}.forma-vb-library-group>small{display:block;color:#77766f;font-size:8px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px 3px}
+.forma-vb-library-item{padding:12px!important;margin-bottom:7px!important;transition:border-color .2s,transform .2s,background .2s}
+.forma-vb-library-item:hover{transform:translateX(2px);border-color:#b88a656b;background:#b88a6510}
+.forma-vb-library-item b{display:flex;align-items:center;gap:8px;font-size:10px}.forma-vb-library-item b span{color:#c39b79;font-size:15px}
+.forma-vb-library-item>small{line-height:1.45}
+.forma-vb-template{padding:11px;border:1px solid #ffffff13;background:#ffffff04;border-radius:12px;margin:0 0 12px}
+.forma-vb-template-art{height:110px;border:1px solid;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}
+.forma-vb-template-art small{font-size:7px;letter-spacing:.15em;text-transform:uppercase;opacity:.65}.forma-vb-template-art strong{font-size:16px;letter-spacing:-.05em}.forma-vb-template-art i{height:3px;width:38%;border-radius:8px}.forma-vb-template-art span{font-size:7px;opacity:.6}
+.forma-vb-template h4{font-size:11px;font-weight:600;margin:11px 0 4px}.forma-vb-template p{font-size:9px;line-height:1.5;color:#99958a;margin:0 0 10px}.forma-vb-template>button{width:100%;border:1px solid #b88a6550;background:#b88a6512;color:#d9b18e;border-radius:7px;padding:9px;font-size:9px;cursor:pointer}
+.forma-vb-canvas-area{background:radial-gradient(ellipse at 50% 0%,#b88a6518,transparent 58%),#121310!important}
+.forma-vb-devicebar>span i{font-style:normal;color:#8da47c;margin-left:5px;font-size:8px}
+.forma-vb-stage{max-width:100%!important}.forma-vb-preview{width:100%;min-height:690px;overflow:hidden}
+.forma-vb-preview-section{position:relative;min-height:130px;display:flex;justify-content:center;padding-inline:clamp(22px,6vw,80px)!important}
+.forma-vb-preview-section.is-selected{outline:1px solid var(--vb-accent,#B88A65);outline-offset:-2px;background-image:linear-gradient(120deg,color-mix(in srgb,var(--vb-accent,#B88A65) 7%,transparent),transparent 65%)}
+.forma-vb-section-inner{width:100%;margin-inline:auto}.forma-vb-preview-section.align-center .forma-vb-section-inner{text-align:center}.forma-vb-preview-section.align-center .forma-vb-section-inner>p{margin-inline:auto}
+.forma-vb-preview-section h2{max-width:15ch}.forma-vb-preview-section.align-center h2{margin-inline:auto}
+.forma-vb-kicker{display:inline-block;font-size:8px!important;letter-spacing:.2em!important;opacity:.62}.forma-vb-kicker span{color:var(--vb-accent,#B88A65)}
+.forma-vb-preview-section>div>p{max-width:58ch}
+.forma-vb-preview-cta{border:0;border-radius:99px;padding:14px 20px;margin-top:22px;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.forma-vb-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;text-align:left}
+.forma-vb-content-grid>div{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid currentColor;border-radius:10px;opacity:.8}
+.forma-vb-content-grid>div b{font-size:11px}.forma-vb-content-grid>div span{font-size:10px;line-height:1.6;opacity:.7}
+.forma-vb-stat{font-size:clamp(28px,4vw,48px);letter-spacing:-.07em}
+.forma-vb-content-grid blockquote{margin:0;padding:20px;border:1px solid currentColor;border-radius:10px;font-size:13px;line-height:1.65}
+.forma-vb-content-grid blockquote small{display:block;margin-top:15px;font-size:8px;letter-spacing:.12em;opacity:.6}
+.forma-vb-image{display:block;width:100%;max-height:430px;object-fit:cover;border-radius:10px;margin-top:25px}
+.forma-vb-image-placeholder{min-height:230px;margin-top:25px;border:1px dashed currentColor;border-radius:10px;display:grid;place-items:center;font-size:9px;letter-spacing:.12em;opacity:.5}
+.forma-vb-faq{margin-top:24px;text-align:left}.forma-vb-faq details{border-top:1px solid currentColor;padding:16px 0}.forma-vb-faq summary{font-size:13px;cursor:pointer}.forma-vb-faq details p{font-size:11px;margin:12px 0 0}
+.forma-vb-footer-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:24px;font-size:9px;opacity:.7}
+.forma-vb-preview>footer{padding:24px 6%;font-size:8px;letter-spacing:.14em}
+.forma-vb-canvas-hint{max-width:1120px;margin:12px auto 0;color:#88857c;font-size:9px;line-height:1.5}
+.forma-vb-inspector{overflow-y:auto;max-height:calc(100vh - 68px);position:sticky;top:68px}
+.forma-vb-inspector h3{margin:14px 0;font-size:13px}.forma-vb-inspector label{margin:13px 0}
+.forma-vb-inspector-grid{display:grid;grid-template-columns:1fr;gap:4px}
+.forma-vb-inspector label output{float:right;color:#c39b79;font-size:9px}
+.forma-vb-inspector input[type=range]{width:100%;accent-color:#b88a65}
+.forma-vb-inspector input[type=color]{height:38px;border-radius:8px;overflow:hidden;cursor:pointer}
+.forma-vb-inspector-heading{display:flex;align-items:center;justify-content:space-between}.forma-vb-inspector-heading span{font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#c39b79;border:1px solid #b88a6540;padding:5px 8px;border-radius:99px}
+.forma-vb-help{font-size:8px;line-height:1.5;color:#89857b}
+.forma-vb-element-actions button{transition:border-color .2s,background .2s}.forma-vb-element-actions button:hover{border-color:#b88a65;background:#b88a6518}
+.forma-vb-loading{padding:40px;color:#d8d2c7}
+.forma-workspace.light .forma-vb-left,.forma-workspace.light .forma-vb-inspector{background:rgba(245,242,236,.94)!important;color:#242520}
+@media(max-width:1100px){.forma-vb-layout{grid-template-columns:220px minmax(0,1fr)!important}.forma-vb-inspector{position:static;grid-column:1/-1;max-height:none;border-left:0;border-top:1px solid #ffffff16}.forma-vb-inspector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.forma-vb-layout{display:flex!important;flex-direction:column}.forma-vb-left{max-height:430px;overflow:auto}.forma-vb-canvas-area{padding:10px}.forma-vb-preview-section{padding:45px 22px!important}.forma-vb-content-grid{grid-template-columns:1fr!important}.forma-vb-preview{min-height:540px}.forma-vb-actions{gap:4px}.forma-vb-actions button{padding:8px!important}.forma-vb-project-name{min-width:90px}.forma-vb-project-name strong{font-size:10px}.forma-vb-project-name span{font-size:8px}.forma-vb-inspector-grid{grid-template-columns:1fr}}
