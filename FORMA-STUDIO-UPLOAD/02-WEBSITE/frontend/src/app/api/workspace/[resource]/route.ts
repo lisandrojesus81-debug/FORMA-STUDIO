@@ -24,20 +24,38 @@ export async function GET(request: NextRequest, context: Context) {
   if (!auth) return NextResponse.json({ error: "Your session has expired. Please sign in again." }, { status: 401 });
   const uid = encodeURIComponent(auth.user.id);
   const queries: Record<string, string> = {
-    projects: `projects?select=id,title,description,category,status,progress,deadline,created_at,updated_at&owner_id=eq.${uid}&order=updated_at.desc&limit=100`,
+    projects: `projects?select=id,title,description,category,status,progress,deadline,created_at,updated_at,builder_config&owner_id=eq.${uid}&order=updated_at.desc&limit=100`,
     messages: `messages?select=id,subject,body,sent_at,read_at,channel&or=(sender_id.eq.${uid},recipient_id.eq.${uid})&order=sent_at.desc&limit=100`,
     templates: "templates?select=id,title,description,category,preview_url,is_public,created_at&is_public=eq.true&order=category.asc,title.asc&limit=100",
     files: "project_files?select=id,project_id,file_name,mime_type,size_bytes,created_at&order=created_at.desc&limit=100",
     activity: `activity_events?select=id,event_type,summary,created_at&user_id=eq.${uid}&order=created_at.desc&limit=100`,
     requests: `project_requests?select=id,title,request_type,status,budget_range,timeline,created_at&user_id=eq.${uid}&order=created_at.desc&limit=100`,
   };
-  const response = await fetch(`${auth.base}/rest/v1/${queries[resource]}`, { headers: requestHeaders(auth), cache: "no-store" });
+  const projectId = resource === "projects" ? request.nextUrl.searchParams.get("id") : null;
+  const query = projectId ? `projects?select=id,title,description,category,status,progress,deadline,created_at,updated_at,builder_config&id=eq.${encodeURIComponent(projectId)}&owner_id=eq.${uid}&limit=1` : queries[resource];
+  const response = await fetch(`${auth.base}/rest/v1/${query}`, { headers: requestHeaders(auth), cache: "no-store" });
   if (!response.ok) {
     const upstream = await response.json().catch(() => ({}));
     console.error("FORMA workspace GET failed", resource, response.status, upstream);
     return NextResponse.json({ error: upstream.message || upstream.details || upstream.hint || `Workspace data could not be loaded (${response.status}).` }, { status: response.status >= 400 && response.status < 500 ? response.status : 502 });
   }
-  return NextResponse.json(await response.json());
+  const data = await response.json();
+  if (projectId) return data.length ? NextResponse.json(data[0]) : NextResponse.json({ error: "Project not found." }, { status: 404 });
+  return NextResponse.json(data);
+}
+export async function PATCH(request: NextRequest, context: Context) {
+  const { resource } = await context.params;
+  if (resource !== "projects") return NextResponse.json({ error: "This action is not available for this section." }, { status: 405 });
+  const auth = await getAuth(request);
+  if (!auth) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  if (typeof body.id !== "string" || !body.id || !body.builder_config || typeof body.builder_config !== "object" || Array.isArray(body.builder_config)) return NextResponse.json({ error: "Invalid project configuration." }, { status: 400 });
+  const encoded = JSON.stringify(body.builder_config);
+  if (encoded.length > 200000) return NextResponse.json({ error: "Project configuration is too large." }, { status: 413 });
+  const response = await fetch(`${auth.base}/rest/v1/projects?id=eq.${encodeURIComponent(body.id)}&owner_id=eq.${encodeURIComponent(auth.user.id)}`, { method: "PATCH", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify({ builder_config: body.builder_config }), cache: "no-store" });
+  if (!response.ok) { const upstream = await response.json().catch(() => ({})); console.error("FORMA builder save failed", response.status, upstream); return NextResponse.json({ error: upstream.message || "Could not save project changes." }, { status: 502 }); }
+  const rows = await response.json();
+  return rows.length ? NextResponse.json(rows[0]) : NextResponse.json({ error: "Project not found." }, { status: 404 });
 }
 export async function POST(request: NextRequest, context: Context) {
   const { resource } = await context.params;
