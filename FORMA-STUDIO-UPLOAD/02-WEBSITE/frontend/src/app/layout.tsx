@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Sans } from "next/font/google";
+import { Anybody, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import "./polish.css";
-import "./redesign.css";
 import "./dna.css";
+import "./forma.css";
 
-const display = Archivo({ variable: "--font-display", subsets: ["latin"] });
+const display = Anybody({ variable: "--font-display", subsets: ["latin"] });
 const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
