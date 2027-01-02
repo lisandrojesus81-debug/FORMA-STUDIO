@@ -31,7 +31,8 @@ export default function VisualBuilder() {
  const remove=()=>{if(!current)return;const next=config.sections.filter(s=>s.id!==current.id);change({...config,sections:next});setSelected(next[0]?.id||"");};
  const undo=()=>{if(!history.length)return;setFuture(f=>[config,...f]);setConfig(history[history.length-1]);setHistory(h=>h.slice(0,-1));};
  const redo=()=>{if(!future.length)return;setHistory(h=>[...h,config]);setConfig(future[0]);setFuture(f=>f.slice(1));};
- const move=(direction:number)=>{if(!current)return;const i=config.sections.findIndex(s=>s.id===current.id),j=i+direction;if(j<0||j>=config.sections.length)return;const arr=[...config.sections];[arr[i],arr[j]]=[arr[j],arr[i]];change({...config,sections:arr});};\n const reorder=(from:string,to:string)=>{if(from===to)return;const arr=[...config.sections];const a=arr.findIndex(s=>s.id===from),b=arr.findIndex(s=>s.id===to);if(a<0||b<0)return;const [item]=arr.splice(a,1);arr.splice(b,0,item);change({...config,sections:arr);};
+ const move=(direction:number)=>{if(!current)return;const i=config.sections.findIndex(s=>s.id===current.id),j=i+direction;if(j<0||j>=config.sections.length)return;const arr=[...config.sections];[arr[i],arr[j]]=[arr[j],arr[i]];change({...config,sections:arr});};
+ const reorder=(from:string,to:string)=>{if(from===to)return;const arr=[...config.sections];const a=arr.findIndex(s=>s.id===from),b=arr.findIndex(s=>s.id===to);if(a<0||b<0)return;const [item]=arr.splice(a,1);arr.splice(b,0,item);change({...config,sections:arr});};
  if(loading)return <main className="forma-visual-builder"><p>Opening your project…</p></main>;
  if(!project)return <main className="forma-visual-builder"><p className="forma-form-error">{error||"Project not found."}</p><button onClick={()=>router.push("/workspace")}>Back to workspace</button></main>;
  return <main className="forma-visual-builder">
