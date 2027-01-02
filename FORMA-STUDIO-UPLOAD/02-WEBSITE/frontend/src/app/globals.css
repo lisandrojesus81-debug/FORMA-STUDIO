@@ -272,3 +272,12 @@ button,a{-webkit-tap-highlight-color:transparent}
 .forma-workspace.light .forma-vb-left,.forma-workspace.light .forma-vb-inspector{background:rgba(245,242,236,.94)!important;color:#242520}
 @media(max-width:1100px){.forma-vb-layout{grid-template-columns:220px minmax(0,1fr)!important}.forma-vb-inspector{position:static;grid-column:1/-1;max-height:none;border-left:0;border-top:1px solid #ffffff16}.forma-vb-inspector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.forma-vb-layout{display:flex!important;flex-direction:column}.forma-vb-left{max-height:430px;overflow:auto}.forma-vb-canvas-area{padding:10px}.forma-vb-preview-section{padding:45px 22px!important}.forma-vb-content-grid{grid-template-columns:1fr!important}.forma-vb-preview{min-height:540px}.forma-vb-actions{gap:4px}.forma-vb-actions button{padding:8px!important}.forma-vb-project-name{min-width:90px}.forma-vb-project-name strong{font-size:10px}.forma-vb-project-name span{font-size:8px}.forma-vb-inspector-grid{grid-template-columns:1fr}}
+
+
+/* Visual Builder motion controls */
+@keyframes forma-vb-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes forma-vb-fade{from{opacity:0}to{opacity:1}}
+.forma-vb-inspector input[type=range]{accent-color:#b88a65}
+.forma-vb-inspector select:focus,.forma-vb-inspector input:focus,.forma-vb-inspector textarea:focus{outline:1px solid rgba(184,138,101,.65);outline-offset:1px}
+.forma-project-open{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(184,138,101,.35);border-radius:99px;padding:8px 11px;background:rgba(184,138,101,.09);font-size:9px;letter-spacing:.04em}
+.forma-project-open:hover{background:rgba(184,138,101,.17);text-decoration:none}
