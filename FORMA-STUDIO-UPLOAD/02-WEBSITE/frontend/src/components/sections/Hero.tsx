@@ -16,25 +16,19 @@ const scenes = [
     word: "WEBSITES",
     title: "Digital experiences.",
     text: "We build digital experiences that move brands forward.",
-    bg: "#111211",
-    glow: [0.72, 0.43, 0.27],
-    accent: "#B88A65",
+    bg: "#F1F0EB", fg: "#111110", glow: [1.0, 0.3, 0.06], accent: "#FF4A12",
   },
   {
     word: "IDENTITY",
     title: "Distinctive identities.",
     text: "We give brands a visual language worth remembering.",
-    bg: "#191D18",
-    glow: [0.39, 0.45, 0.34],
-    accent: "#85877D",
+    bg: "#FF4A12", fg: "#111110", glow: [0.95, 0.9, 0.8], accent: "#111110",
   },
   {
     word: "STORIES",
     title: "Visual stories.",
     text: "We turn ideas into visual stories people remember.",
-    bg: "#24201B",
-    glow: [0.78, 0.68, 0.52],
-    accent: "#C7B99F",
+    bg: "#111110", fg: "#F1F0EB", glow: [1.0, 0.3, 0.06], accent: "#FF4A12",
   },
 ];
 
@@ -366,121 +360,31 @@ export default function Hero() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section
-        ref={sectionRef}
-        id="home"
-        className="relative h-[300vh] text-[#D8D2C7]"
-      >
-        <motion.div
-          animate={{ backgroundColor: current.bg }}
-          transition={{ duration: 1.1, ease: "easeInOut" }}
-          className="sticky top-0 h-screen overflow-hidden"
-        >
-          {/* Ambient lighting */}
-          <motion.div
-            animate={{
-              background: `radial-gradient(ellipse at 55% 45%, ${current.accent}22, transparent 55%)`,
-            }}
-            transition={{ duration: 1.1, ease: "easeInOut" }}
-            className="pointer-events-none absolute inset-0"
-          />
-
-          {/* Secondary ambient light */}
-          <div aria-hidden="true" className="hero-grid" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(184,138,101,0.07),transparent_55%)]" />
-
-          {/* Sculpture */}
-          <div className="absolute inset-0 z-10">
-            <Sculpture scene={scene} />
+      <section ref={sectionRef} id="home" className="x-hero">
+        <motion.div className="x-stage" animate={{ backgroundColor: current.bg, color: current.fg }} transition={{ duration: 0.7 }}>
+          <AnimatePresence mode="wait">
+            <motion.p key={current.word} aria-hidden="true" className="x-word" style={{ color: current.accent }}
+              initial={{ y: "40%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-30%", opacity: 0 }}>
+              {current.word}
+            </motion.p>
+          </AnimatePresence>
+          <div className="x-art"><Sculpture scene={scene} /></div>
+          <div className="x-foot">
+            <div>
+              <h1>{current.title}</h1>
+              <p>{current.text}</p>
+            </div>
+            <div className="x-actions">
+              <a className="x-cta" href="/contact" style={{ "--cta": scene === 2 ? "#c93500" : "#111110" } as object}>Start a project</a>
+              <nav aria-label="Hero scenes">
+                {scenes.map((item, index) => (
+                  <button key={item.word} type="button" onClick={() => goToScene(index)} aria-current={index === scene ? "step" : undefined}>
+                    {item.word.toLowerCase()}
+                  </button>
+                ))}
+              </nav>
+            </div>
           </div>
-
-          {/* Oversized typography */}
-          <div className="pointer-events-none absolute inset-x-0 top-[15%] z-0 flex justify-center overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.h2
-                key={current.word}
-                aria-hidden="true"
-                initial={{ opacity: 0, y: 80, filter: "blur(15px)" }}
-                animate={{ opacity: 0.9, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -70, filter: "blur(12px)" }}
-                transition={{ duration: 0.7 }}
-                style={{ "--hero-accent": current.accent } as React.CSSProperties}
-                className="hero-word whitespace-nowrap"
-              >
-                {current.word}
-              </motion.h2>
-            </AnimatePresence>
-          </div>
-
-          {/* Main content */}
-          <div className="absolute inset-x-6 bottom-8 z-30 flex flex-col gap-8 md:inset-x-16 md:flex-row md:items-end md:justify-between">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={scene}
-                initial={{ opacity: 0, x: -25 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 25 }}
-                transition={{ duration: 0.4 }}
-                className="hero-copy max-w-lg"
-              >
-                <p className="text-3xl font-semibold tracking-tight text-[#D8D2C7] md:text-5xl">
-                  {current.title}
-                </p>
-
-                <p className="mt-4 max-w-md text-sm leading-7 text-[#A9A397] md:text-base">
-                  {current.text}
-                </p>
-
-                {/* Adaptive CTA */}
-                <motion.a
-                  href="#services"
-                  animate={{
-                    backgroundColor: `${current.accent}E6`,
-                    borderColor: `${current.accent}80`,
-                  }}
-                  transition={{ duration: 0.8, ease: "easeInOut" }}
-                  className="hero-cta group mt-7 inline-flex items-center gap-5 rounded-full border px-7 py-4 text-xs font-bold uppercase tracking-[0.15em] text-[#111211] backdrop-blur-xl transition-all duration-300 hover:scale-105"
-                >
-                  Explore what we do
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    ↗
-                  </span>
-                </motion.a>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Scene navigation */}
-            <nav
-              aria-label="Hero scenes"
-              className="flex items-center gap-4"
-            >
-              {scenes.map((item, index) => (
-                <button
-                  key={item.word}
-                  type="button"
-                  onClick={() => goToScene(index)}
-                  aria-label={`Go to ${item.title}`}
-                  aria-current={index === scene ? "step" : undefined}
-                  className="flex h-8 items-center"
-                >
-                  <motion.span
-                    animate={{
-                      width: index === scene ? 42 : 13,
-                      opacity: index === scene ? 1 : 0.4,
-                      backgroundColor:
-                        index === scene ? item.accent : "#85877D",
-                    }}
-                    transition={{ duration: 0.3 }}
-                    className="block h-1 rounded-full"
-                  />
-                </button>
-              ))}
-            </nav>
-          </div>
-
         </motion.div>
       </section>
     </MotionConfig>
