@@ -4,6 +4,7 @@ import "./globals.css";
 import "./polish.css";
 import "./dna.css";
 import "./forma.css";
+import { Translate } from "@/components/ui/Prefs";
 
 const display = Anybody({ variable: "--font-display", subsets: ["latin"] });
 const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${body.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><script dangerouslySetInnerHTML={{__html:`try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"}catch{}`}}/>{children}</body>
+      <body className="min-h-full flex flex-col"><script dangerouslySetInnerHTML={{__html:`try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch{}`}}/>{children}<Translate/></body>
     </html>
   );
 }
