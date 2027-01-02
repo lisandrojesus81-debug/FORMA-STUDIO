@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 type Row = { id: string; title?: string; subject?: string; file_name?: string; summary?: string; description?: string; body?: string; status?: string; category?: string; progress?: number | null; deadline?: string | null; created_at?: string; updated_at?: string; preview_url?: string; request_type?: string; budget_range?: string; timeline?: string };
 const paths: Record<string, string> = { Overview: "projects", "My projects": "projects", Messages: "messages", Templates: "templates", Files: "files", Activity: "activity", "Start a project": "builder", "Request a website": "requests", "Creative resources": "resources" };
 const categories = ["Website", "Branding", "Video & content", "Marketing", "Other"];
-const resources = [
+const templateConfig = (category: string) => {
+  const kind = category.toLowerCase();
+  const dark = /saas|agency|brand/.test(kind);
+  const theme = { background: dark ? "#171915" : "#F3F0E9", foreground: dark ? "#EAE5DA" : "#20211D", accent: dark ? "#B88A65" : "#986B4C", font: /portfolio|editorial/.test(kind) ? "Georgia" : "Inter" };
+  const content = /store|shop/.test(kind) ? [["hero","Discover the considered edit.","A curated collection designed around quality, detail and everyday use."],["features","The collection","Explore the pieces, compare details and find your next favourite."],["contact","Need a hand?","Get in touch with our team for help with your order."]] : /portfolio|personal/.test(kind) ? [["hero","Selected work. Distinct point of view.","A collection of projects, ideas and experiments shaped with intention."],["features","Featured projects","A closer look at selected work and the thinking behind it."],["contact","Have a project in mind?","Let's make something meaningful together."]] : /saas|app/.test(kind) ? [["hero","A clearer way to move forward.","Bring your workflow, your team and your next big idea into one focused space."],["features","Built for your workflow","Powerful tools, thoughtful details and a simpler way to get things done."],["contact","Ready to get started?","See how the platform can work for your team."]] : [["hero","Make your next move.","A clear introduction to your brand, your work and what makes it different."],["features","What we do","A considered selection of services, features or key benefits."],["contact","Let's build something.","Give visitors a clear next step."]];
+  return { version: 1, theme, sections: content.map((item, index) => ({ id: "template-" + (index + 1), type: item[0], title: item[1], body: item[2], enabled: true })) };
+};
+\nconst resources = [
   { title: "Website project brief", category: "Planning", description: "Define the audience, purpose, pages, features and content before design starts.", content: "PROJECT GOAL\nTARGET AUDIENCE\nMAIN ACTION\nREQUIRED PAGES\nFEATURES\nCONTENT NEEDED\nVISUAL REFERENCES\nSUCCESS CRITERIA" },
   { title: "Brand identity checklist", category: "Branding", description: "A practical checklist for building a consistent visual identity.", content: "BRAND POSITIONING\nAUDIENCE\nBRAND PERSONALITY\nLOGO VARIATIONS\nCOLOUR PALETTE\nTYPOGRAPHY\nGRAPHIC ELEMENTS\nBRAND GUIDELINES" },
   { title: "Content launch planner", category: "Marketing", description: "Organise a launch across social channels and website content.", content: "CAMPAIGN OBJECTIVE\nKEY MESSAGE\nCONTENT PILLARS\nCHANNELS\nPUBLISHING CALENDAR\nCALL TO ACTION\nRESULTS TO TRACK" },
@@ -57,7 +64,7 @@ export default function Panel({ section }: { section: string }) {
   async function useTemplate(row: Row) {
     setBusy(true); setSuccess(""); setError("");
     try {
-      const r = await fetch("/api/workspace/projects", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ title: `${row.title} — New project`, description: row.description || "", category: row.category || "Website" }) });
+      const r = await fetch("/api/workspace/projects", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ title: `${row.title} — New project`, description: row.description || "", category: row.category || "Website", builder_config: templateConfig(row.category || "Website") }) });
       const data = await r.json(); if (!r.ok) throw new Error(data.error || "Could not start this template.");
       router.push(`/workspace/projects/${data.id}`);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not start this template."); }
