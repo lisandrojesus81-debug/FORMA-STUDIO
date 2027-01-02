@@ -73,7 +73,10 @@ export async function POST(request: NextRequest, context: Context) {
   const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, 60) : "Website";
   if (title.length < 2) return NextResponse.json({ error: "Project title must contain at least 2 characters." }, { status: 400 });
-  const builderConfig = body.builder_config && typeof body.builder_config === "object" && !Array.isArray(body.builder_config) ? body.builder_config : undefined;\n  const projectPayload: Record<string, unknown> = { owner_id: auth.user.id, title, description, category };\n  if (builderConfig && JSON.stringify(builderConfig).length <= 200000) projectPayload.builder_config = builderConfig;\n  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify(projectPayload), cache: "no-store" });
+  const builderConfig = body.builder_config && typeof body.builder_config === "object" && !Array.isArray(body.builder_config) ? body.builder_config : undefined;
+  const projectPayload: Record<string, unknown> = { owner_id: auth.user.id, title, description, category };
+  if (builderConfig && JSON.stringify(builderConfig).length <= 200000) projectPayload.builder_config = builderConfig;
+  const response = await fetch(`${auth.base}/rest/v1/projects`, { method: "POST", headers: { ...requestHeaders(auth), Prefer: "return=representation" }, body: JSON.stringify(projectPayload), cache: "no-store" });
   if (!response.ok) {
     const upstream = await response.json().catch(() => ({}));
     console.error("FORMA project insert failed", response.status, upstream);
