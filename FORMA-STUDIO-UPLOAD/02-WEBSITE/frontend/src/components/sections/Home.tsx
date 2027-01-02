@@ -21,7 +21,7 @@ function Wordmark() {
     addEventListener("scroll", scroll, { passive: true });
     return () => { removeEventListener("pointermove", move); removeEventListener("scroll", scroll); };
   }, []);
-  return <p ref={ref} className="f-word" aria-hidden="true">{[..."FORMA"].map(c => <span key={c}>{c}</span>)}</p>;
+  return <p ref={ref} className="f-word" dir="ltr" aria-hidden="true">{[..."FORMA"].map(c => <span key={c}>{c}</span>)}</p>;
 }
 
 export default function Home() {
